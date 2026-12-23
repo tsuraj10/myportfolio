@@ -1,0 +1,70 @@
+- generic [ref=e4]:
+  - banner [ref=e5]:
+    - navigation "Main navigation" [ref=e6]:
+      - link "Suraj Thapa home" [ref=e7] [cursor=pointer]:
+        - /url: ""
+        - generic [ref=e8]:
+          - text: S
+          - generic [aria-hidden] [ref=e9]: .
+        - generic [ref=e10]:
+          - text: Suraj Thapa
+          - generic [ref=e11]: QUALITY ASSURANCE
+      - generic [ref=e12]:
+        - link "Home" [ref=e13] [cursor=pointer]:
+          - /url: ""
+        - link "About" [ref=e14] [cursor=pointer]:
+          - /url: about
+        - link "Projects" [ref=e15] [cursor=pointer]:
+          - /url: projects
+        - link "Contact" [ref=e16] [cursor=pointer]:
+          - /url: contact
+        - link "Let's talk" [ref=e17] [cursor=pointer]:
+          - /url: contact
+    - button "Switch to dark mode" [ref=e21] [cursor=pointer]
+  - main [ref=e25]:
+    - region "I like finding the things that get missed." [ref=e26]:
+      - generic [ref=e27]:
+        - paragraph [ref=e28]: Hi, I'm Suraj
+        - heading "I like finding the things that get missed." [level=1] [ref=e31]: I like finding the thingsthat get missed.
+        - paragraph [ref=e32]: QA & web projects · testing, tinkering, learning
+        - paragraph [ref=e33]: I test websites, build small interfaces, and pay attention to the details people notice when something goes wrong.
+        - generic [ref=e34]:
+          - link "See what I've built" [ref=e35] [cursor=pointer]:
+            - /url: projects
+          - link "Download CV" [ref=e38] [cursor=pointer]:
+            - /url: mycv.pdf
+        - generic [ref=e42]: Usually looking at the details.
+      - generic "How I approach quality assurance" [ref=e44]:
+        - generic [ref=e45]:
+          - generic [ref=e46]: "01"
+          - strong [ref=e47]: Look around
+          - generic [ref=e48]: I start by figuring out what the page is meant to do.
+        - generic [ref=e49]:
+          - generic [ref=e50]: "02"
+          - strong [ref=e51]: Try the awkward bits
+          - generic [ref=e52]: The unusual clicks are often where the useful bugs are.
+        - generic [ref=e53]:
+          - generic [ref=e54]: "03"
+          - strong [ref=e55]: Write it down
+          - generic [ref=e56]: A bug report should help someone fix the problem.
+    - region "Explore the portfolio" [ref=e57]:
+      - generic [ref=e58]: TAKE A LOOK AROUND
+      - generic [ref=e63]:
+        - link "01 A bit about me What I look for when I test." [ref=e64] [cursor=pointer]:
+          - /url: about
+          - generic [ref=e65]: "01"
+          - generic [ref=e66]:
+            - strong [ref=e67]: A bit about me
+            - generic [ref=e68]: What I look for when I test.
+        - link "02 Things I built Small projects and experiments." [ref=e71] [cursor=pointer]:
+          - /url: projects
+          - generic [ref=e72]: "02"
+          - generic [ref=e73]:
+            - strong [ref=e74]: Things I built
+            - generic [ref=e75]: Small projects and experiments.
+        - link "03 Say hello A question or a good idea?" [ref=e78] [cursor=pointer]:
+          - /url: contact
+          - generic [ref=e79]: "03"
+          - generic [ref=e80]:
+            - strong [ref=e81]: Say hello
+            - generic [ref=e82]: A question or a good idea?

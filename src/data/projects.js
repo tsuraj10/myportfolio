@@ -1,23 +1,23 @@
 export const projects = [
-    {
-      title: "Ecommerce Website",
-      description: "This is the simple ecommerce website using html, css and javascript.",
-      tech: ["HTML", "CSS", "JavaScript"],
-      link: "https://tsuraj10.github.io/ecommerce/",
-      imageUrl: "/project1.jpg",
-    },
-    {
-      title: "Todo App",
-      description: "This is the simple website to add, edit, delete, and mark tasks as complete.",
-      tech: ["JavaScript"],
-      link: "https://tsuraj10.github.io/TodoApp/",
-      imageUrl: "/project2.jpg",
-    },
-    {
-      title: "Blog App",
-      description: "This is the simple blog website to view blogs and add blogs if authenticate user.",
-      tech: ["JavaScript"],
-      link: "https://tsuraj10.github.io/Blog/",
-      imageUrl: "/project3.jpg",
-    },
-  ];
+  {
+    title: "JerseyPasal Storefront",
+    description: "A football jersey shop I built to practise product grids, cart state, and a checkout flow.",
+    route: "/projects/ecommerce",
+    lightImage: "/project-previews/store.png",
+    darkImage: "/project-previews/store-dark.png",
+  },
+  {
+    title: "Task Manager",
+    description: "A small task list with filters, due dates, priorities, and browser storage.",
+    route: "/projects/todo",
+    lightImage: "/project-previews/todo.png",
+    darkImage: "/project-previews/todo-dark.png",
+  },
+  {
+    title: "Blog Platform",
+    description: "A notes page with search, writing, and a simple way to read each post.",
+    route: "/projects/blog",
+    lightImage: "/project-previews/blog.png",
+    darkImage: "/project-previews/blog-dark.png",
+  },
+];

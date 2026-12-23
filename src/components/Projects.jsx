@@ -1,90 +1,118 @@
-import { useState, useEffect } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { projects } from "../data/projects"; // Importing the projects data from projects.js
+import { useCallback, useEffect, useState } from "react";
+import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { Link } from "react-router-dom";
+import { projects } from "../data/projects";
+import { useTheme } from "./ThemeContext";
+
+const projectIndexStorageKey = "suraj-portfolio-project-index";
+
+const getSavedProjectIndex = () => {
+  const savedIndex = Number(window.localStorage.getItem(projectIndexStorageKey));
+  const isValidIndex =
+    Number.isInteger(savedIndex) &&
+    savedIndex >= 0 &&
+    savedIndex < projects.length;
+
+  return isValidIndex ? savedIndex : 0;
+};
 
 const Projects = () => {
-  const [currentIndex, setCurrentIndex] = useState(0);
-
-  const nextProject = () => {
-    setCurrentIndex((prev) => (prev + 1) % projects.length);
-  };
-
-  const prevProject = () => {
-    setCurrentIndex((prev) => (prev - 1 + projects.length) % projects.length);
-  };
+  const [currentIndex, setCurrentIndex] = useState(getSavedProjectIndex);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [slideDirection, setSlideDirection] = useState("next");
+  const { theme } = useTheme();
+  const isInteracting = isHovered || isFocused;
+  const project = projects[currentIndex];
+  const projectImage = theme === "dark" ? project.darkImage : project.lightImage;
 
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === "ArrowLeft") {
-        prevProject();
-      } else if (e.key === "ArrowRight") {
-        nextProject();
-      }
+    window.localStorage.setItem(projectIndexStorageKey, String(currentIndex));
+  }, [currentIndex]);
+  const moveProject = useCallback((direction) => {
+    setSlideDirection(direction > 0 ? "next" : "previous");
+    setCurrentIndex(
+      (index) => (index + direction + projects.length) % projects.length,
+    );
+  }, []);
+
+  useEffect(() => {
+    if (prefersReducedMotion || isInteracting || projects.length < 2) return undefined;
+
+    const interval = window.setInterval(() => {
+      setSlideDirection("next");
+      setCurrentIndex((index) => (index + 1) % projects.length);
+    }, 6000);
+
+    return () => window.clearInterval(interval);
+  }, [prefersReducedMotion, isInteracting]);
+
+  useEffect(() => {
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updateMotionPreference = () => setPrefersReducedMotion(motionPreference.matches);
+
+    updateMotionPreference();
+    motionPreference.addEventListener("change", updateMotionPreference);
+    return () => motionPreference.removeEventListener("change", updateMotionPreference);
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === "ArrowLeft") moveProject(-1);
+      if (event.key === "ArrowRight") moveProject(1);
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
-  useEffect(() => {
-    const autoSlide = setInterval(() => {
-      nextProject();
-    }, 5000); // Change every 5 seconds
+  }, [moveProject]);
 
-    return () => clearInterval(autoSlide);
-  }, []);
-  const project = projects[currentIndex];
+  const showProject = (nextIndex) => {
+    if (nextIndex === currentIndex) return;
+
+    setSlideDirection(nextIndex > currentIndex ? "next" : "previous");
+    setCurrentIndex(nextIndex);
+  };
 
   return (
-    <div className="max-w-2xl mx-auto p-8 rounded-lg shadow-lg">
-      <h1 className="text-4xl mb-6 text-cyan-400 text-center">Projects</h1>
-      <div className="flex items-center justify-center">
-        <button
-          onClick={prevProject}
-          className="p-2 text-cyan-400 hover:text-cyan-300"
+    <main className="page-main">
+      <div className="projects-layout">
+        <header className="page-heading">
+          <p className="eyebrow page-eyebrow">A few side projects</p>
+          <h1>Things I built</h1>
+          <p>These are small projects, but each one gave me something useful to figure out.</p>
+        </header>
+        <div
+          className="project-rotation"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Projects"
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          onFocusCapture={() => setIsFocused(true)}
+          onBlurCapture={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setIsFocused(false);
+          }}
         >
-          <ChevronLeft size={24} />
-        </button>
-        <div className="bg-gray-800 rounded-lg shadow-lg overflow-hidden transform transition-transform duration-300 hover:translate-y-1 hover:shadow-xl max-w-sm mx-4">
-          <img
-            src={project.imageUrl}
-            alt={project.title}
-            className="w-full h-48 object-cover"
-          />
-          <div className="p-4">
-            <h2 className="text-2xl mb-2 text-teal-400">{project.title}</h2>
-            <p className="text-base leading-6 text-blue-300">
-              {project.description}
-            </p>
-            <p className="text-sm mt-2 text-blue-200">
-              <strong>Technologies:</strong> {project.tech.join(", ")}
-            </p>
-            <a
-              href={project.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block mt-4 px-4 py-2 bg-blue-600 text-white rounded-md transition-colors duration-300 hover:bg-blue-800"
-            >
-              View Project
-            </a>
+          <div className="project-carousel">
+            <button className="carousel-arrow" type="button" aria-label="Previous project" onClick={() => moveProject(-1)}><ChevronLeft size={20} /></button>
+            <article className={`project-card project-card-slide-${slideDirection}`} key={project.title} role="group" aria-roledescription="slide" aria-label={`${project.title}, ${currentIndex + 1} of ${projects.length}`} aria-live={isInteracting || prefersReducedMotion ? "polite" : "off"}>
+              <img key={projectImage} className="project-image" src={projectImage} alt={`${project.title} preview`} />
+              <div className="project-content">
+                <div className="project-topline"><span>Side project</span><span className="project-count">{String(currentIndex + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}</span></div>
+                <h2>{project.title}</h2>
+                <p>{project.description}</p>
+                {project.route && <div className="page-actions"><Link className="button button-primary" to={project.route}>Try it <ArrowUpRight size={16} aria-hidden="true" /></Link></div>}
+              </div>
+            </article>
+            <button className="carousel-arrow" type="button" aria-label="Next project" onClick={() => moveProject(1)}><ChevronRight size={20} /></button>
+          </div>
+          <div className="project-controls" role="group" aria-label="Project controls">
+            <div className="carousel-dots">{projects.map((item, index) => <button type="button" key={item.title} className={`carousel-dot${index === currentIndex ? " active" : ""}`} aria-label={`Show project ${index + 1}: ${item.title}`} aria-current={index === currentIndex ? "true" : undefined} onClick={() => showProject(index)} />)}</div>
           </div>
         </div>
-        <button
-          onClick={nextProject}
-          className="p-2 text-cyan-400 hover:text-cyan-300"
-        >
-          <ChevronRight size={24} />
-        </button>
       </div>
-      <div className="flex justify-center mt-4">
-        {projects.map((_, index) => (
-          <button
-            key={index}
-            onClick={() => setCurrentIndex(index)}
-            className={`w-3 h-3 rounded-full mx-1 ${index === currentIndex ? "bg-cyan-400" : "bg-gray-600"}`}
-          />
-        ))}
-      </div>
-    </div>
+    </main>
   );
 };
 

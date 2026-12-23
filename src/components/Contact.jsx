@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { FaFacebook, FaInstagram } from "react-icons/fa";
+import { ArrowUpRight, Send } from "lucide-react";
 import emailjs from "emailjs-com";
 
 const Contact = () => {
@@ -10,136 +11,64 @@ const Contact = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const clearForm = () => {
+    setName("");
+    setEmail("");
+    setMessage("");
+  };
 
-    if (!name || !email || !message) {
-      setError("Please fill in all fields.");
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (!name.trim() || !email.trim() || !message.trim()) {
+      setError("Please complete each field before sending.");
       setSuccess("");
       return;
     }
-
     setLoading(true);
+    setError("");
 
-    const serviceID = "service_royzwbn"; // <-- Replace with your actual service ID
-    const templateID = "template_ol6ud99"; // <-- Replace with your actual template ID
-    const publicKey = "Yw7lI5Kq82jCEnqct"; // <-- Replace with your actual public key
-
-    const templateParams = {
-      title: "New Contact Message", // this will fill {{title}}
-      name: name, // this will fill {{name}}
-      email: email, // this will fill {{email}}
-      message: message, // this will fill {{message}}
-    };
-
-    emailjs.send(serviceID, templateID, templateParams, publicKey).then(
-      (response) => {
-        console.log("SUCCESS!", response.status, response.text);
-        setSuccess("Message sent successfully!");
-        setError("");
-        setName("");
-        setEmail("");
-        setMessage("");
-        setLoading(false);
-      },
-      (err) => {
-        console.log("FAILED...", err);
-        setError("Something went wrong. Please try again later.");
-        setSuccess("");
-        setLoading(false);
-      },
-    );
+    try {
+      await emailjs.send(
+        "service_royzwbn",
+        "template_ol6ud99",
+        { title: "New Contact Message", name, email, message },
+        "Yw7lI5Kq82jCEnqct",
+      );
+      setSuccess("Thanks for reaching out. Your message has been sent.");
+      clearForm();
+    } catch {
+      setError("Your message could not be sent. Please try again shortly.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div className="flex flex-col items-center justify-center p-8 min-h-screen">
-      <main className="text-slate-100 flex flex-col items-center justify-center p-8">
-        <h1 className="text-4xl mb-4 text-cyan-200">Contact Me</h1>
-        <p className="text-xl mb-8 text-center text-slate-300">
-          Feel free to reach out to me through the following methods.
-        </p>
-        <form
-          className="w-full max-w-lg p-8 rounded-lg shadow-md text-slate-100 bg-slate-800/80 border border-slate-700"
-          onSubmit={handleSubmit}
-        >
-          {success && <p className="text-green-400 mb-4">{success}</p>}
-          {error && <p className="text-red-400 mb-4">{error}</p>}
-          <div className="mb-6">
-            <label
-              htmlFor="name"
-              className="block mb-2 font-semibold text-slate-200"
-            >
-              Name
-            </label>
-            <input
-              type="text"
-              id="name"
-              name="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full px-3 py-2 border border-slate-600 rounded-md bg-slate-900 text-slate-100 focus:border-cyan-400 focus:outline-none"
-            />
+    <main className="page-main">
+      <header className="page-heading">
+        <p className="eyebrow page-eyebrow">Drop me a line</p>
+        <h1>Let’s talk</h1>
+        <p>If you found a bug, have a web project, or just want to say hello, send me a note.</p>
+      </header>
+      <div className="contact-grid">
+        <aside className="contact-aside">
+          <h2>What&apos;s on your mind?</h2>
+          <p>Tell me what you&apos;re working on and I&apos;ll get back to you. You can also find me on social media.</p>
+          <div className="social-links">
+            <a href="https://www.facebook.com/suraj.thapa.9861015025" target="_blank" rel="noopener noreferrer" className="social-link" aria-label="Facebook"><FaFacebook size={18} /><ArrowUpRight size={12} /></a>
+            <a href="https://www.instagram.com/suraj__thapa10/" target="_blank" rel="noopener noreferrer" className="social-link" aria-label="Instagram"><FaInstagram size={18} /><ArrowUpRight size={12} /></a>
           </div>
-          <div className="mb-6">
-            <label
-              htmlFor="email"
-              className="block mb-2 font-semibold text-slate-200"
-            >
-              Email
-            </label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3 py-2 border border-slate-600 rounded-md bg-slate-900 text-slate-100 focus:border-cyan-400 focus:outline-none"
-            />
-          </div>
-          <div className="mb-6">
-            <label
-              htmlFor="message"
-              className="block mb-2 font-semibold text-slate-200"
-            >
-              Message
-            </label>
-            <textarea
-              id="message"
-              name="message"
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              className="w-full px-3 py-2 border border-slate-600 rounded-md bg-slate-900 text-slate-100 focus:border-cyan-400 focus:outline-none resize-none min-h-40"
-            ></textarea>
-          </div>
-          <button
-            type="submit"
-            className="inline-block w-full px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none"
-            disabled={loading}
-          >
-            {loading ? "Sending..." : "Send"}
-          </button>
+        </aside>
+        <form className="contact-form" onSubmit={handleSubmit}>
+          {success && <p className="form-status success" role="status">{success}</p>}
+          {error && <p className="form-status error" role="alert">{error}</p>}
+          <div className="form-field"><label htmlFor="name">Your name</label><input id="name" name="name" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} required /></div>
+          <div className="form-field"><label htmlFor="email">Email address</label><input id="email" name="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></div>
+          <div className="form-field"><label htmlFor="message">Your message</label><textarea id="message" name="message" value={message} onChange={(event) => setMessage(event.target.value)} required /></div>
+          <button className="button button-primary form-submit" type="submit" disabled={loading}>{loading ? "Sending…" : "Send message"}<Send size={15} aria-hidden="true" /></button>
         </form>
-        <p className="text-xl mt-8 mb-4">Or directly contact me through:</p>
-        <div className="flex justify-center mt-6">
-          <a
-            href="https://www.facebook.com/suraj.thapa.9861015025"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-blue-600 hover:text-blue-700 mx-2"
-          >
-            <FaFacebook size={24} />
-          </a>
-          <a
-            href="https://www.instagram.com/suraj__thapa10/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-pink-600 hover:text-pink-700 mx-2"
-          >
-            <FaInstagram size={24} />
-          </a>
-        </div>
-      </main>
-    </div>
+      </div>
+    </main>
   );
 };
 

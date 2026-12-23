@@ -1,75 +1,53 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X } from "lucide-react";
+import { ArrowUpRight, Moon, Sun, Menu, X } from "lucide-react";
+import { useTheme } from "./ThemeContext";
+
+const navLinks = [
+  { path: "/", label: "Home" },
+  { path: "/about", label: "About" },
+  { path: "/projects", label: "Projects" },
+  { path: "/contact", label: "Contact" },
+];
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
-
-  const isActive = (path) => {
-    return location.pathname === path ? "text-blue-600" : "";
-  };
-
-  const navLinks = [
-    { path: "/", label: "Home" },
-    { path: "/about", label: "About" },
-    { path: "/projects", label: "Projects" },
-    { path: "/contact", label: "Contact" },
-  ];
+  const { theme, toggleTheme } = useTheme();
 
   return (
-    <nav className="bg-gray-900 shadow-lg">
-      <div className="px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16">
-          <div className="flex items-center">
-            <Link
-              to="/"
-              className="text-xl font-bold text-white animate-fade-in"
-            >
-              Portfolio
-            </Link>
-          </div>
+    <header className="site-header">
+      <nav className="nav-inner" aria-label="Main navigation">
+        <Link to="/" className="brand" onClick={() => setIsMenuOpen(false)} aria-label="Suraj Thapa home">
+          <span className="brand-mark">S<span aria-hidden="true">.</span></span>
+          <span className="brand-name">Suraj Thapa<small>QUALITY ASSURANCE</small></span>
+        </Link>
 
-          <div className="hidden md:flex items-center space-x-8 text-gray-300">
-            {navLinks.map(({ path, label }) => (
-              <Link
-                key={path}
-                to={path}
-                className={`hover:text-white transition-colors duration-200 ${isActive(path)}`}
-              >
-                {label}
-              </Link>
-            ))}
-          </div>
-
-          <div className="md:hidden flex items-center">
-            <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="text-gray-300 hover:text-white transition-colors duration-200"
-            >
-              {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
-          </div>
+        <div id="primary-navigation" className={`nav-links${isMenuOpen ? " nav-links-open" : ""}`}>
+          {navLinks.map(({ path, label }) => {
+            const active = location.pathname === path;
+            return <Link key={path} to={path} aria-current={active ? "page" : undefined} className={`nav-link${active ? " nav-link-active" : ""}`} onClick={() => setIsMenuOpen(false)}>{label}</Link>;
+          })}
+          <Link to="/contact" className="nav-cta" onClick={() => setIsMenuOpen(false)}>Let&apos;s talk <ArrowUpRight size={15} aria-hidden="true" /></Link>
         </div>
-      </div>
 
-      {isMenuOpen && (
-        <div className="md:hidden">
-          <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
-            {navLinks.map(({ path, label }) => (
-              <Link
-                key={path}
-                to={path}
-                className="block px-3 py-2 text-gray-300 hover:text-white"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                {label}
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
-    </nav>
+        <button className="menu-toggle" type="button" aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"} aria-controls="primary-navigation" aria-expanded={isMenuOpen} onClick={() => setIsMenuOpen((open) => !open)}>
+          {isMenuOpen ? <X size={21} /> : <Menu size={21} />}
+        </button>
+      </nav>
+
+      <button
+        className="theme-toggle theme-toggle-floating"
+        type="button"
+        onClick={toggleTheme}
+        aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+      >
+        {theme === "dark" ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
+        <span className="theme-toggle-text">
+          {theme === "dark" ? "Light mode" : "Dark mode"}
+        </span>
+      </button>
+    </header>
   );
 };
 
