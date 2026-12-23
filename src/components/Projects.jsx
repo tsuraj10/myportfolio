@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { projects } from "../data/projects";
@@ -22,6 +22,7 @@ const Projects = () => {
   const [isFocused, setIsFocused] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [slideDirection, setSlideDirection] = useState("next");
+  const pointerStart = useRef(null);
   const { theme } = useTheme();
   const isInteracting = isHovered || isFocused;
   const project = projects[currentIndex];
@@ -36,6 +37,31 @@ const Projects = () => {
       (index) => (index + direction + projects.length) % projects.length,
     );
   }, []);
+  const startSwipe = (event) => {
+    pointerStart.current = null;
+    if (!event.isPrimary || event.target.closest("a, button")) return;
+
+    pointerStart.current = {
+      pointerId: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+    };
+  };
+  const finishSwipe = (event) => {
+    const start = pointerStart.current;
+    pointerStart.current = null;
+
+    if (!start || start.pointerId !== event.pointerId) return;
+
+    const deltaX = event.clientX - start.x;
+    const deltaY = event.clientY - start.y;
+    if (Math.abs(deltaX) < 50 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+
+    moveProject(deltaX < 0 ? 1 : -1);
+  };
+  const cancelSwipe = () => {
+    pointerStart.current = null;
+  };
 
   useEffect(() => {
     if (prefersReducedMotion || isInteracting || projects.length < 2) return undefined;
@@ -96,7 +122,17 @@ const Projects = () => {
         >
           <div className="project-carousel">
             <button className="carousel-arrow" type="button" aria-label="Previous project" onClick={() => moveProject(-1)}><ChevronLeft size={20} /></button>
-            <article className={`project-card project-card-slide-${slideDirection}`} key={project.title} role="group" aria-roledescription="slide" aria-label={`${project.title}, ${currentIndex + 1} of ${projects.length}`} aria-live={isInteracting || prefersReducedMotion ? "polite" : "off"}>
+            <article
+              className={`project-card project-card-slide-${slideDirection}`}
+              key={project.title}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${project.title}, ${currentIndex + 1} of ${projects.length}`}
+              aria-live={isInteracting || prefersReducedMotion ? "polite" : "off"}
+              onPointerDown={startSwipe}
+              onPointerUp={finishSwipe}
+              onPointerCancel={cancelSwipe}
+            >
               <img key={projectImage} className="project-image" src={projectImage} alt={`${project.title} preview`} />
               <div className="project-content">
                 <div className="project-topline"><span>Side project</span><span className="project-count">{String(currentIndex + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}</span></div>
