@@ -2035,6 +2035,13 @@ a {
     gap: 8px;
   }
 
+  .project-content p {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
   .carousel-arrow {
     width: 36px;
     height: 36px;

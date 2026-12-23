@@ -66,13 +66,13 @@ const Projects = () => {
   useEffect(() => {
     if (prefersReducedMotion || isInteracting || projects.length < 2) return undefined;
 
-    const interval = window.setInterval(() => {
+    const timeout = window.setTimeout(() => {
       setSlideDirection("next");
       setCurrentIndex((index) => (index + 1) % projects.length);
     }, 6000);
 
-    return () => window.clearInterval(interval);
-  }, [prefersReducedMotion, isInteracting]);
+    return () => window.clearTimeout(timeout);
+  }, [currentIndex, prefersReducedMotion, isInteracting]);
 
   useEffect(() => {
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
